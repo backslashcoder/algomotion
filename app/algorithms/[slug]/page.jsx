@@ -11,6 +11,7 @@ import {
   getRelatedAlgorithms,
   listSlugs,
 } from "@/algorithms/registry";
+import { questionsForAlgorithm } from "@/data/interview";
 import { DIFFICULTY_STYLES } from "@/lib/constants";
 import { capitalize } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,7 @@ export default async function AlgorithmPage({ params }) {
   const algorithm = getAlgorithm(slug);
   if (!algorithm) notFound();
   const related = getRelatedAlgorithms(slug);
+  const questions = questionsForAlgorithm(slug);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
@@ -74,6 +76,30 @@ export default async function AlgorithmPage({ params }) {
           <p className="leading-relaxed text-muted-foreground">{algorithm.whenToUse}</p>
         </Panel>
       </div>
+
+      {questions.length > 0 && (
+        <section className="mt-10" aria-labelledby="interview-heading">
+          <h2 id="interview-heading" className="mb-1 text-lg font-semibold tracking-tight">
+            Interview questions that use this
+          </h2>
+          <p className="mb-4 text-sm text-muted-foreground">
+            Practise the idea on classic problems, with hints and tested solutions.
+          </p>
+          <ul className="divide-y rounded-xl border bg-surface">
+            {questions.map((q) => (
+              <li key={q.slug}>
+                <Link
+                  href={`/interview/${q.slug}`}
+                  className="flex items-center justify-between gap-3 px-4 py-3 transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-surface-2/60"
+                >
+                  <span className="font-medium">{q.title}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{capitalize(q.difficulty)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="mt-10" aria-labelledby="related-heading">

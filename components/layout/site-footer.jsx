@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./logo";
+import { FeedbackButton } from "@/components/feedback/feedback-button";
 import { SITE } from "@/lib/constants";
 import { listAlgorithms } from "@/algorithms/registry";
 
@@ -27,7 +28,9 @@ export function SiteFooter() {
           <h2 className="mb-3 text-sm font-semibold">Product</h2>
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li><Link className="hover:text-foreground" href="/algorithms">Explore all</Link></li>
+            <li><Link className="hover:text-foreground" href="/interview">Interview prep</Link></li>
             <li><Link className="hover:text-foreground" href="/about">About</Link></li>
+            <li><FeedbackButton variant="footer" /></li>
           </ul>
         </nav>
       </div>

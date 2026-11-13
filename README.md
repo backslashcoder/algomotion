@@ -34,7 +34,21 @@ npm run dev          # http://localhost:3000
 ## Routes
 
 `/` landing with a live preview · `/algorithms` searchable library · `/algorithms/[slug]` workspace ·
-`/about`.
+`/about` · `/interview` (50 interview questions) · `/interview/[slug]`.
+
+## Feedback form (Web3Forms)
+
+A **Feedback** button (header and footer) opens a dialog for suggestions, bug reports and algorithm
+requests. It posts straight to [Web3Forms](https://web3forms.com), which emails submissions to you, so
+there is no backend to run.
+
+1. Create a free access key at web3forms.com for the inbox that should receive feedback.
+2. Set `NEXT_PUBLIC_WEB3FORMS_KEY` locally (copy `.env.example` to `.env.local`) and in
+   **Vercel → Project → Settings → Environment Variables** (then redeploy).
+
+The key is public by design. Without it the dialog explains that feedback isn't configured and
+disables sending. On algorithm pages users can opt to attach the algorithm, step and input.
+Spam protection: Web3Forms filtering plus a hidden honeypot field.
 
 ## Keyboard shortcuts (workspace)
 
@@ -44,6 +58,7 @@ npm run dev          # http://localhost:3000
 
 * [Architecture](docs/architecture.md): trace contract, playback state machine, adapters, design tokens.
 * [How to add a new algorithm](docs/adding-an-algorithm.md).
+* [Interview question bank](docs/interview-questions.md): data format, tests, and how to add questions.
 
 ## Project layout
 

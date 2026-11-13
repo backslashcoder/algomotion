@@ -351,3 +351,82 @@ test.describe("motion", () => {
     await expect(page.getByTestId("stage").locator("line.viz-draw")).toHaveCount(6);
   });
 });
+
+test.describe("feedback", () => {
+  test("a visitor can send a suggestion from the header, with workspace context", async ({ page }) => {
+    let payload = null;
+    await page.route("https://api.web3forms.com/submit", async (route) => {
+      payload = route.request().postDataJSON();
+      await route.fulfill({ json: { success: true, message: "ok" } });
+    });
+    await openWorkspace(page, "kadane");
+    await page.getByRole("button", { name: "Next step" }).click();
+    await page.getByRole("button", { name: "Send feedback" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("heading", { name: "Send feedback" })).toBeVisible();
+    await expect(dialog).toContainText("Kadane's Maximum Subarray · step 2 of");
+
+    await dialog.getByRole("radio", { name: "Bug report" }).click();
+    await dialog.getByRole("button", { name: "Send", exact: true }).click();
+    await expect(dialog.getByRole("alert")).toContainText(/at least 10 characters/);
+
+    await dialog.getByLabel("Your message").fill("The best-subarray label overlaps the pointer on small screens.");
+    await dialog.getByLabel(/Email/).fill("learner@example.com");
+    await dialog.getByRole("button", { name: "Send", exact: true }).click();
+    await expect(dialog.getByText("Thank you!")).toBeVisible();
+
+    expect(payload.access_key).toBe("test-access-key");
+    expect(payload.subject).toContain("[AlgoMotion] Bug report");
+    expect(payload.email).toBe("learner@example.com");
+    expect(payload.message).toContain("Algorithm: Kadane's Maximum Subarray");
+    expect(payload.message).toContain("Step: 2 of");
+    expect(payload.message).toContain("Page: /algorithms/kadane");
+
+    await dialog.getByRole("button", { name: "Close", exact: true }).first().click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("failures are shown and can be retried; footer link works; Escape closes", async ({ page }) => {
+    let calls = 0;
+    await page.route("https://api.web3forms.com/submit", async (route) => {
+      calls += 1;
+      if (calls === 1) await route.abort("failed");
+      else await route.fulfill({ json: { success: true } });
+    });
+    await page.goto("/about");
+    await page.getByRole("button", { name: "Feedback & requests" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("alert")).toHaveCount(0); // key is configured; no notice
+    await expect(dialog.getByLabel(/Include what I/)).toHaveCount(0); // not on a workspace page
+    await dialog.getByLabel("Your message").fill("Could you add Dijkstra and A* with a priority queue?");
+    await dialog.getByRole("button", { name: "Send", exact: true }).click();
+    await expect(dialog.getByRole("alert")).toContainText(/Couldn't reach the feedback service/);
+    await dialog.getByRole("button", { name: "Try again" }).click();
+    await expect(dialog.getByText("Thank you!")).toBeVisible();
+    expect(calls).toBe(2);
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("playback shortcuts are ignored while typing feedback", async ({ page }) => {
+    await openWorkspace(page, "bubble-sort");
+    await page.getByRole("button", { name: "Send feedback" }).click();
+    await page.getByLabel("Your message").fill("");
+    await page.keyboard.type("hello world "); // contains spaces
+    await expect(status(page)).toHaveText("Ready");
+    expect(await stepNumber(page)).toBe(1);
+  });
+
+  test("mobile: the header stays on one line with the feedback icon", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Send feedback" })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+    const header = await page.locator("header").boundingBox();
+    expect(header.height).toBeLessThan(70);
+  });
+});

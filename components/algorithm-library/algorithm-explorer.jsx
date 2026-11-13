@@ -5,40 +5,9 @@ import { Search, SearchX, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AlgorithmCard } from "./algorithm-card";
+import { FilterGroup } from "./filter-group";
 import { CATEGORIES, DIFFICULTIES, TECHNIQUES, listAlgorithms } from "@/algorithms/registry";
 import { matchesQuery } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
-
-function FilterGroup({ label, options, value, onChange }) {
-  return (
-    <fieldset className="space-y-1.5">
-      <legend className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        {label}
-      </legend>
-      <div className="flex flex-wrap gap-1.5">
-        {options.map((option) => {
-          const active = value === option.id;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => onChange(option.id)}
-              className={cn(
-                "h-8 rounded-full border px-3 text-sm transition-colors",
-                active
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:border-foreground/30 hover:text-foreground",
-              )}
-            >
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
 
 export function AlgorithmExplorer() {
   const searchId = useId();

@@ -12,6 +12,7 @@ import { AlgorithmCard } from "@/components/algorithm-library/algorithm-card";
 import { AlgorithmPreview } from "@/components/landing/algorithm-preview";
 import { listAlgorithms } from "@/algorithms/registry";
 import { FAMILIES } from "@/lib/constants";
+import { QUESTIONS, TOPICS } from "@/data/interview";
 import { cn } from "@/lib/utils";
 
 const FEATURED = ["bubble-sort", "merge-sort", "binary-search", "breadth-first-search"];
@@ -48,7 +49,7 @@ export default function HomePage() {
     <>
       <section className="border-b">
         <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:py-20">
-          <div className="viz-fade-up space-y-6">
+          <div className="viz-fade-up min-w-0 space-y-6">
             <Badge variant="outline" className="font-mono text-primary">
               Interactive algorithm laboratory
             </Badge>
@@ -69,7 +70,7 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
-          <div className="viz-fade-up" style={{ animationDelay: "150ms" }}>
+          <div className="viz-fade-up min-w-0" style={{ animationDelay: "150ms" }}>
             <AlgorithmPreview />
           </div>
         </div>
@@ -116,6 +117,37 @@ export default function HomePage() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      <section className="border-y bg-surface/50" aria-labelledby="interview-heading">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[1.2fr_1fr]">
+          <div className="space-y-4">
+            <h2 id="interview-heading" className="text-2xl font-semibold tracking-tight">
+              Prepare for interviews with {QUESTIONS.length} classic questions
+            </h2>
+            <p className="max-w-xl leading-relaxed text-muted-foreground">
+              Hints you can reveal one at a time, an approach, a tested JavaScript solution, common
+              pitfalls and follow-ups, each linked to the visualization that makes the idea click.
+            </p>
+            <Link href="/interview" className={buttonVariants({ size: "lg" })}>
+              Start practising
+              <ArrowRight data-icon="inline-end" aria-hidden="true" />
+            </Link>
+          </div>
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {Object.values(TOPICS).map((topic) => (
+              <li key={topic.id} className="rounded-lg border bg-surface px-4 py-3">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="font-medium">{topic.label}</span>
+                  <span className="font-mono text-sm text-primary">
+                    {QUESTIONS.filter((q) => q.topic === topic.id).length}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs text-muted-foreground">{topic.blurb}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

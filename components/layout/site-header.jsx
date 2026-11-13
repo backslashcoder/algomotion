@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "./logo";
+import { FeedbackButton } from "@/components/feedback/feedback-button";
 import { NAV_LINKS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +20,7 @@ export function SiteHeader() {
             {NAV_LINKS.map((link) => {
               const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
               return (
-                <li key={link.href}>
+                <li key={link.href} className={link.hideOnMobile ? "hidden sm:block" : undefined}>
                   <Link
                     href={link.href}
                     aria-current={active ? "page" : undefined}
@@ -35,6 +36,9 @@ export function SiteHeader() {
                 </li>
               );
             })}
+            <li>
+              <FeedbackButton />
+            </li>
           </ul>
         </nav>
       </div>

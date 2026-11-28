@@ -1,4 +1,10 @@
 import { test, expect } from "@playwright/test";
+import { listAlgorithms } from "../algorithms/registry";
+import { matchesQuery } from "../lib/formatters";
+
+const ALL = listAlgorithms();
+const TOTAL = ALL.length;
+const countOf = (predicate) => ALL.filter(predicate).length;
 
 const counter = (page) => page.getByTestId("step-counter");
 const status = (page) => page.getByTestId("playback-status");
@@ -18,7 +24,7 @@ test.describe("discovery", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("algorithms think");
     await page.getByRole("link", { name: /explore algorithms/i }).first().click();
     await expect(page).toHaveURL(/\/algorithms$/);
-    await expect(page.getByTestId("result-count")).toHaveText("13 of 13 algorithms");
+    await expect(page.getByTestId("result-count")).toHaveText(`${TOTAL} of ${TOTAL} algorithms`);
     await page.getByRole("main").getByRole("link", { name: /bubble sort/i }).click();
     await expect(page).toHaveURL(/\/algorithms\/bubble-sort$/);
     await expect(page.getByRole("heading", { level: 1, name: "Bubble Sort" })).toBeVisible();
@@ -28,12 +34,12 @@ test.describe("discovery", () => {
   test("explorer search, filters and empty state", async ({ page }) => {
     await page.goto("/algorithms");
     await page.getByRole("searchbox", { name: /search algorithms/i }).fill("queue");
-    await expect(page.getByTestId("result-count")).toHaveText("1 of 13 algorithms");
+    await expect(page.getByTestId("result-count")).toHaveText(`${countOf((a) => matchesQuery(a, "queue"))} of ${TOTAL} algorithms`);
     await page.getByRole("searchbox").fill("nothing-matches-this");
     await expect(page.getByRole("heading", { name: /no algorithms match/i })).toBeVisible();
     await page.getByRole("button", { name: /^clear filters$/i }).last().click();
     await page.getByRole("button", { name: "Searching" }).click();
-    await expect(page.getByTestId("result-count")).toHaveText("2 of 13 algorithms");
+    await expect(page.getByTestId("result-count")).toHaveText(`${countOf((a) => a.category === "searching")} of ${TOTAL} algorithms`);
     await page.getByRole("main").getByRole("link", { name: /binary search/i }).click();
     await expect(page).toHaveURL(/binary-search$/);
   });

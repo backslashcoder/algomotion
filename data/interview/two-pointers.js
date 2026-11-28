@@ -27,7 +27,7 @@ export const twoPointerQuestions = [
     complexity: { time: "O(n)", space: "O(1)" },
     pitfalls: ["Returning 0-based indices when the problem asks for 1-based.", "Using the same element twice: the loop condition must be l < r."],
     followUps: ["Return all unique pairs.", "What if the array is not sorted?"],
-    visualize: [{ slug: "two-sum-sorted", note: "Step through the l/r pointers and see each discarded element dim." }],
+    visualize: [{ slug: "two-sum-sorted", input: "array-target", note: "Step through the l/r pointers and see each discarded element dim." }],
     solution: {
       code: `function solve(numbers, target) {
   let l = 0, r = numbers.length - 1;
@@ -76,7 +76,10 @@ export const twoPointerQuestions = [
     complexity: { time: "O(n)", space: "O(n)" },
     pitfalls: ["Inserting the current value into the map before checking for its complement can pair an element with itself (for example a single 3 with target 6).", "Assuming the array is sorted."],
     followUps: ["Return all pairs.", "Design it for a stream of numbers (TwoSum data structure)."],
-    visualize: [{ slug: "two-sum-sorted", note: "The sorted variant needs no hash map: compare the two-pointer approach." }],
+    visualize: [
+      { slug: "two-sum-hash-map", input: "array-target", note: "Watch the map fill up and each new value look up its complement." },
+      { slug: "two-sum-sorted", note: "The sorted variant needs no hash map: compare the two-pointer approach." },
+    ],
     solution: {
       code: `function solve(nums, target) {
   const seen = new Map();            // value -> index
@@ -229,7 +232,7 @@ export const twoPointerQuestions = [
     complexity: { time: "O(n)", space: "O(1)" },
     pitfalls: ["Comparing with nums[r − 1] instead of the last kept value is fine here but breaks the 'allow at most two copies' follow-up.", "Not handling an empty array."],
     followUps: ["Allow each value at most twice.", "Same for an unsorted array (needs a set)."],
-    visualize: [{ slug: "remove-duplicates", note: "Watch r scan and w write, with the unique prefix growing." }],
+    visualize: [{ slug: "remove-duplicates", input: "array", note: "Watch r scan and w write, with the unique prefix growing." }],
     solution: {
       code: `function solve(nums) {
   if (nums.length === 0) return [];
@@ -471,7 +474,7 @@ export const twoPointerQuestions = [
     complexity: { time: "O(n)", space: "O(1)" },
     pitfalls: ["Forgetting k % n, which breaks when k > n.", "Dividing by zero for an empty array when taking k % n."],
     followUps: ["Rotate left instead.", "Cyclic replacement: how many cycles are there? (gcd(n, k))"],
-    visualize: [],
+    visualize: [{ slug: "rotate-array", input: "array-k", note: "Three reversals, one swap at a time, with the active range highlighted." }],
     solution: {
       code: `function solve(nums, k) {
   const n = nums.length;

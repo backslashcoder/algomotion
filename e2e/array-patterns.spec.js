@@ -1,4 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { listAlgorithms } from "../algorithms/registry";
+
+const ALL = listAlgorithms();
+const TOTAL = ALL.length;
+const countOf = (predicate) => ALL.filter(predicate).length;
 
 const counter = (page) => page.getByTestId("step-counter");
 
@@ -16,7 +21,7 @@ test.describe("array patterns", () => {
   test("technique filter in the explorer", async ({ page }) => {
     await page.goto("/algorithms");
     await page.getByRole("button", { name: "Sliding window" }).click();
-    await expect(page.getByTestId("result-count")).toHaveText("2 of 13 algorithms");
+    await expect(page.getByTestId("result-count")).toHaveText(`${countOf((a) => a.technique === "sliding-window")} of ${TOTAL} algorithms`);
     await page.getByRole("main").getByRole("link", { name: /min size|smallest subarray/i }).first().click();
     await expect(page).toHaveURL(/min-size-subarray-sum$/);
   });

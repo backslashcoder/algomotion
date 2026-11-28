@@ -3,7 +3,20 @@
 import { useMemo } from "react";
 import { computeGraphLayout } from "./layout";
 import { VizLegend } from "../shared/legend";
+import { StructurePanels } from "../shared/panels";
 import { cn } from "@/lib/utils";
+
+/**
+ * Graph renderer
+ * --------------
+ * state.graph  = { nodes: [id], edges: [[a, b] | [a, b, weight]], directed, weighted?, start?, positions? }
+ * state.status = { [id]: "unvisited" | "queued" | "current" | "visited" }
+ * Optional: state.labels { id: text } (shown under a node), state.dist, state.treeEdges [[from, to]],
+ *           state.groups { id: groupIndex } (component colours), state.queue / state.order (BFS strips),
+ *           state.panels (stack, priority queue, lists…)
+ * focus: { current, examining: [u, v], discovering }
+ * config: { legend?, strips?: boolean (default true when state.queue exists) }
+ */
 
 const WIDTH = 620;
 const HEIGHT = 400;
@@ -16,7 +29,13 @@ const NODE_LEGEND = [
   { role: "visited", label: "Visited", color: "done" },
 ];
 
-function nodeStyle(status) {
+const GROUP_COLORS = ["compare", "select", "move", "done", "active", "error"];
+
+function nodeStyle(status, group) {
+  if (group !== undefined && status !== "current") {
+    const color = `var(--viz-${GROUP_COLORS[group % GROUP_COLORS.length]})`;
+    return { fill: `color-mix(in oklch, ${color} 38%, var(--surface))`, stroke: color, width: 3 };
+  }
   switch (status) {
     case "queued":
       return { fill: "color-mix(in oklch, var(--viz-compare) 30%, var(--surface))", stroke: "var(--viz-compare)", width: 3, dash: "5 3" };
@@ -37,11 +56,18 @@ function trim(from, to, gap) {
   return { x: to.x - (dx / len) * gap, y: to.y - (dy / len) * gap };
 }
 
-/** Graph renderer (traversals). Reads only `state` + `focus`. */
-export function GraphRenderer({ frame, transitionMs = 300 }) {
+export function GraphRenderer({ frame, config = {}, transitionMs = 300 }) {
   const { state, step } = frame;
   const focus = step.focus ?? {};
-  const { graph, status, queue, order, dist, treeEdges } = state;
+  const { graph } = state;
+  const status = state.status ?? {};
+  const treeEdges = state.treeEdges ?? [];
+  const dist = state.dist ?? {};
+  const labels = state.labels ?? {};
+  const groups = state.groups ?? {};
+  const queue = state.queue;
+  const order = state.order;
+  const showStrips = config.strips ?? Array.isArray(queue);
 
   const positions = useMemo(
     () => computeGraphLayout(graph, { width: WIDTH, height: HEIGHT }),
@@ -57,15 +83,14 @@ export function GraphRenderer({ frame, transitionMs = 300 }) {
       (!graph.directed && examining[0] === b && examining[1] === a));
 
   const transition = { transitionDuration: `${transitionMs}ms` };
+  const visitedIds = Object.keys(status).filter((id) => status[id] === "visited");
+  const summary = showStrips
+    ? `Graph with ${graph.nodes.length} nodes and ${graph.edges.length} edges. Visited: ${(order ?? []).join(", ") || "none"}. Queue: ${(queue ?? []).join(", ") || "empty"}.`
+    : `Graph with ${graph.nodes.length} nodes and ${graph.edges.length} ${graph.directed ? "directed " : ""}edges.${visitedIds.length ? ` Finished: ${visitedIds.join(", ")}.` : ""}${focus.current ? ` Current node: ${focus.current}.` : ""}`;
 
   return (
     <div className="flex w-full flex-col gap-3">
-      <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="h-auto w-full"
-        role="img"
-        aria-label={`Graph with ${graph.nodes.length} nodes and ${graph.edges.length} edges. Visited: ${order.join(", ") || "none"}. Queue: ${queue.join(", ") || "empty"}.`}
-      >
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="h-auto w-full" role="img" aria-label={summary}>
         <defs>
           {["default", "tree", "active"].map((kind) => (
             <marker
@@ -86,7 +111,8 @@ export function GraphRenderer({ frame, transitionMs = 300 }) {
           ))}
         </defs>
 
-        {graph.edges.map(([a, b]) => {
+        {graph.edges.map((edge) => {
+          const [a, b, weight] = edge;
           // tree edges are drawn parent → child so the line "grows" in the direction of discovery
           const treePair = treeEdges.find(
             ([x, y]) => (x === a && y === b) || (!graph.directed && x === b && y === a),
@@ -99,33 +125,55 @@ export function GraphRenderer({ frame, transitionMs = 300 }) {
           const end = graph.directed ? trim(pa, pb, R + 3) : pb;
           const tree = kind === "tree";
           const active = kind === "active";
+          const mid = { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 };
+          const len = Math.hypot(pb.x - pa.x, pb.y - pa.y) || 1;
+          const labelPos = { x: mid.x - ((pb.y - pa.y) / len) * 13, y: mid.y + ((pb.x - pa.x) / len) * 13 };
           return (
-            <line
-              // re-mount when the edge changes role so its entrance animation plays
-              key={`${a}-${b}-${kind}`}
-              x1={pa.x}
-              y1={pa.y}
-              x2={end.x}
-              y2={end.y}
-              pathLength={tree ? 1 : undefined}
-              className={cn(tree && "viz-draw", active && "viz-march")}
-              stroke={active ? "var(--viz-active)" : tree ? "var(--viz-done)" : "var(--viz-default-stroke)"}
-              strokeWidth={kind === "default" ? 2 : 4}
-              strokeDasharray={active ? "8 5" : undefined}
-              strokeLinecap="round"
-              style={tree ? { animationDuration: `${Math.max(transitionMs, 1) * 1.4}ms` } : undefined}
-              markerEnd={graph.directed ? `url(#arrow-${kind})` : undefined}
-            />
+            <g key={`${a}-${b}-${kind}`}>
+              <line
+                // re-mount when the edge changes role so its entrance animation plays
+                x1={pa.x}
+                y1={pa.y}
+                x2={end.x}
+                y2={end.y}
+                pathLength={tree ? 1 : undefined}
+                className={cn(tree && "viz-draw", active && "viz-march")}
+                stroke={active ? "var(--viz-active)" : tree ? "var(--viz-done)" : "var(--viz-default-stroke)"}
+                strokeWidth={kind === "default" ? 2 : 4}
+                strokeDasharray={active ? "8 5" : undefined}
+                strokeLinecap="round"
+                style={tree ? { animationDuration: `${Math.max(transitionMs, 1) * 1.4}ms` } : undefined}
+                markerEnd={graph.directed ? `url(#arrow-${kind})` : undefined}
+              />
+              {graph.weighted && weight !== undefined && (
+                <text
+                  x={labelPos.x}
+                  y={labelPos.y}
+                  textAnchor="middle"
+                  dy="0.35em"
+                  fontSize={13}
+                  fontWeight={700}
+                  fill={active ? "var(--viz-active)" : "var(--viz-label)"}
+                  stroke="var(--surface)"
+                  strokeWidth={4}
+                  paintOrder="stroke"
+                  className="font-mono"
+                >
+                  {weight}
+                </text>
+              )}
+            </g>
           );
         })}
 
         {graph.nodes.map((id, index) => {
           const { x, y } = positions[id];
           const current = focus.current === id;
-          const st = nodeStyle(current ? "current" : status[id]);
+          const st = nodeStyle(current ? "current" : status[id], groups[id]);
           const isStart = graph.start === id;
+          const caption = labels[id] ?? (dist[id] !== undefined ? `d=${dist[id]}` : null);
           return (
-            <g key={id} transform={`translate(${x}, ${y})`}>
+            <g key={id} transform={`translate(${x}, ${y})`} data-node={id}>
               {current && (
                 <circle
                   r={R + 6}
@@ -137,7 +185,7 @@ export function GraphRenderer({ frame, transitionMs = 300 }) {
               )}
               {/* re-mounted when the node's status changes, so it pops into its new state */}
               <g
-                key={current ? "current" : status[id]}
+                key={`${current ? "current" : status[id]}-${groups[id] ?? ""}`}
                 className="viz-pop"
                 style={{ animationDelay: step.type === "init" ? `${index * 45}ms` : undefined }}
               >
@@ -159,7 +207,7 @@ export function GraphRenderer({ frame, transitionMs = 300 }) {
               >
                 {id}
               </text>
-              {status[id] === "visited" && !current && (
+              {status[id] === "visited" && !current && groups[id] === undefined && (
                 <g transform={`translate(${R * 0.7}, ${-R * 0.7})`} aria-hidden="true">
                   <circle r={9} fill="var(--viz-done)" />
                   <path d="M-4 0 L-1 3 L4 -3" fill="none" stroke="var(--background)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
@@ -170,9 +218,9 @@ export function GraphRenderer({ frame, transitionMs = 300 }) {
                   start
                 </text>
               )}
-              {dist[id] !== undefined && (
+              {caption !== null && (
                 <text y={R + 16} textAnchor="middle" fontSize={12} fill="var(--muted-foreground)" className="font-mono">
-                  d={dist[id]}
+                  {caption}
                 </text>
               )}
             </g>
@@ -180,12 +228,15 @@ export function GraphRenderer({ frame, transitionMs = 300 }) {
         })}
       </svg>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Strip label="Queue" hint="front → back" items={queue} empty="empty" tone="compare" />
-        <Strip label="Traversal order" items={order} empty="nothing visited yet" tone="done" arrows />
-      </div>
+      {showStrips && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Strip label="Queue" hint="front → back" items={queue ?? []} empty="empty" tone="compare" />
+          <Strip label="Traversal order" items={order ?? []} empty="nothing visited yet" tone="done" arrows />
+        </div>
+      )}
 
-      <VizLegend items={NODE_LEGEND} />
+      <StructurePanels panels={state.panels} focus={focus} />
+      <VizLegend items={config.legend ?? NODE_LEGEND} />
     </div>
   );
 }

@@ -141,8 +141,11 @@ metrics: [
 
 ## 6. Choose or create a visualization adapter and input editor
 
-* Reuse an existing one: set `visualization.type` to `"array"`, `"graph"` or `"state-panel"` and
-  `inputEditor` to `"number-array"`, `"sorted-array-target"` or `"graph"`. `visualization.config` is
+* Reuse an existing one: set `visualization.type` to `"array"`, `"graph"`, `"tree"`, `"table"`, `"board"`,
+  `"intervals"` or `"state-panel"` and `inputEditor` to `"number-array"`, `"sorted-array-target"`,
+  `"array-param"`, `"fields"` (declare `input.fields` with kinds text / int / int-list / int-pairs / select) or
+  `"graph"`. Each renderer documents its state shape in the comment at the top of its file; any of them
+  can also draw supporting stacks, queues, deques and maps through `state.panels`. `visualization.config` is
   passed to the renderer (array: `mode`, `sortedLabel`, `rangeLabel`, `auxRow`, `legend`).
 * Create a new renderer: add `visualizations/<type>/<type>-renderer.jsx` with the contract
   `({ frame, config, transitionMs })`, then add one line to `RENDERERS` in

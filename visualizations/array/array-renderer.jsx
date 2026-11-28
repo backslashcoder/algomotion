@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { ROLE_STYLES, barRatio, resolveRoles } from "./roles";
 import { VizLegend } from "../shared/legend";
+import { StructurePanels } from "../shared/panels";
 import { cn } from "@/lib/utils";
 
 const MAX_WIDTH = 800;
@@ -429,7 +430,8 @@ export function ArrayRenderer({ frame, config = {}, transitionMs = 300 }) {
           </g>
         )}
       </svg>
-      <VizLegend items={legend} />
+      <StructurePanels panels={state.panels} focus={focus} />
+      {!config.hideLegend && <VizLegend items={legend} />}
     </div>
   );
 }

@@ -31,7 +31,7 @@ export const searchingQuestions = [
       "Mixing the inclusive (lo <= hi) and half-open (lo < hi) conventions in the same loop.",
     ],
     followUps: ["With duplicates, return the first occurrence.", "What if the array is rotated?"],
-    visualize: [{ slug: "binary-search", note: "Watch lo, mid and hi close in and the eliminated cells dim." }],
+    visualize: [{ slug: "binary-search", input: "array-target", note: "Watch lo, mid and hi close in and the eliminated cells dim." }],
     solution: {
       code: `function solve(nums, target) {
   let lo = 0, hi = nums.length - 1;
@@ -82,7 +82,7 @@ export const searchingQuestions = [
     complexity: { time: "O(log n)", space: "O(1)" },
     pitfalls: ["Starting with hi = n − 1 makes it impossible to return n for a target larger than everything."],
     followUps: ["Handle duplicates (the same code works).", "Count the elements smaller than x."],
-    visualize: [{ slug: "lower-bound", note: "Try “Target too large”: the answer is n, one past the last cell." }],
+    visualize: [{ slug: "lower-bound", input: "array-target", note: "Try “Target too large”: the answer is n, one past the last cell." }],
     solution: {
       code: `function solve(nums, target) {
   let lo = 0, hi = nums.length;          // answer is in [0, n]
@@ -130,7 +130,7 @@ export const searchingQuestions = [
     complexity: { time: "O(log n)", space: "O(1)" },
     pitfalls: ["Finding one occurrence and expanding linearly is O(n) for arrays full of the target.", "Forgetting the bounds check before reading nums[first]."],
     followUps: ["Count occurrences of x in a sorted array.", "Do the same for non-integer keys."],
-    visualize: [{ slug: "lower-bound", note: "The “Duplicates of target” example shows the leftmost match being kept as hi moves." }],
+    visualize: [{ slug: "lower-bound", input: "array-target", note: "The “Duplicates of target” example shows the leftmost match being kept as hi moves." }],
     solution: {
       code: `function solve(nums, target) {
   const lowerBound = (x) => {

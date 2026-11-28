@@ -4,7 +4,9 @@ import { ArrowLeft, ArrowRight, ChevronRight, Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { CodeBlock } from "@/components/interview/code-block";
 import { HintReveal } from "@/components/interview/hint-reveal";
+import { ReviewButtons } from "@/components/interview/review-buttons";
 import { SolvedToggle } from "@/components/interview/solved-toggle";
+import { TryIt } from "@/components/interview/try-it";
 import {
   QUESTIONS,
   TOPICS,
@@ -60,6 +62,7 @@ export default async function QuestionPage({ params }) {
   const links = q.visualize
     .map((v) => ({ ...v, algorithm: getAlgorithm(v.slug) }))
     .filter((v) => v.algorithm);
+  const tryItLinks = links.map(({ slug: algorithmSlug, input, algorithm }) => ({ slug: algorithmSlug, input, name: algorithm.name }));
 
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
@@ -87,6 +90,7 @@ export default async function QuestionPage({ params }) {
           </span>
         </div>
         <SolvedToggle slug={q.slug} />
+        <ReviewButtons slug={q.slug} />
       </header>
 
       <div className="space-y-10">
@@ -126,6 +130,23 @@ export default async function QuestionPage({ params }) {
                 Try it first. Reveal one hint at a time, and only look at the approach when you are stuck.
               </p>
               <HintReveal hints={q.hints} />
+            </Section>
+
+            <Section title="Try it in your browser">
+              <details className="group rounded-lg border bg-surface">
+                <summary className="cursor-pointer select-none px-4 py-3 font-medium hover:bg-surface-2/60">
+                  Open the editor and run your code against the tests
+                </summary>
+                <div className="border-t p-4">
+                  <TryIt
+                    slug={q.slug}
+                    referenceCode={q.solution.code}
+                    tests={full.solution.tests}
+                    compare={full.compare}
+                    links={tryItLinks}
+                  />
+                </div>
+              </details>
             </Section>
 
             <Section title="Approach and solution">

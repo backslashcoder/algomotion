@@ -81,9 +81,11 @@ test.describe("interview prep", () => {
     await expect(page).toHaveURL(/\/interview\/first-last-position$/);
   });
 
-  test("a question without a visualization says so", async ({ page }) => {
+  test("every question links to a visualization (including Merge Intervals)", async ({ page }) => {
     await page.goto("/interview/merge-intervals");
-    await expect(page.getByText(/no dedicated visualization for this one yet/i)).toBeVisible();
+    await page.getByRole("main").getByRole("link", { name: /Merge Intervals/ }).first().click();
+    await expect(page).toHaveURL(/\/algorithms\/merge-intervals$/);
+    await expect(page.getByRole("region", { name: "Interview questions that use this" })).toBeVisible();
   });
 
   test("marking solved updates the list and survives a reload", async ({ page }) => {

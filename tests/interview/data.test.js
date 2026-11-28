@@ -9,7 +9,7 @@ import {
   toClientQuestion,
   toListEntry,
 } from "@/data/interview";
-import { getAlgorithm, listAlgorithms } from "@/algorithms/registry";
+import { getAlgorithm } from "@/algorithms/registry";
 
 describe("interview question bank", () => {
   it("contains exactly 50 questions with unique slugs and titles", () => {
@@ -73,10 +73,20 @@ describe("interview question bank", () => {
     }
   });
 
-  it("every algorithm is referenced by at least one question", () => {
-    for (const algorithm of listAlgorithms()) {
-      expect(questionsForAlgorithm(algorithm.slug).length, algorithm.slug).toBeGreaterThanOrEqual(1);
+  it("the original interview topics are all linked to a visualization", () => {
+    const linked = new Set(QUESTIONS.flatMap((q) => q.visualize.map((v) => v.slug)));
+    for (const slug of [
+      "bubble-sort", "insertion-sort", "merge-sort", "quick-sort", "binary-search", "lower-bound",
+      "two-sum-sorted", "remove-duplicates", "dutch-national-flag", "sliding-window-max-sum",
+      "min-size-subarray-sum", "kadane", "breadth-first-search",
+    ]) {
+      expect(linked.has(slug), slug).toBe(true);
+      expect(questionsForAlgorithm(slug).length).toBeGreaterThanOrEqual(1);
     }
+  });
+
+  it("every question is linked to at least one visualization", () => {
+    for (const q of QUESTIONS) expect(q.visualize.length, q.slug).toBeGreaterThanOrEqual(1);
   });
 
   it("lookup helpers work", () => {

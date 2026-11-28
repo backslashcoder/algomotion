@@ -34,7 +34,7 @@ npm run dev          # http://localhost:3000
 ## Routes
 
 `/` landing with a live preview · `/algorithms` searchable library · `/algorithms/[slug]` workspace ·
-`/about` · `/interview` (50 interview questions) · `/interview/[slug]`.
+`/about` · `/interview` (50 interview questions) · `/interview/[slug]` · `/interview/paths` · `/interview/paths/[id]`.
 
 ## Feedback form (Web3Forms)
 

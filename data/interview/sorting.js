@@ -194,7 +194,7 @@ export const sortingQuestions = [
       "Using mid < high instead of mid <= high leaves the last unknown element unprocessed.",
     ],
     followUps: ["Generalise to k distinct values.", "How does this help Quick Sort with many duplicate keys?"],
-    visualize: [{ slug: "dutch-national-flag", note: "Watch low, mid and high carve the array into zones." }],
+    visualize: [{ slug: "dutch-national-flag", input: "array", note: "Watch low, mid and high carve the array into zones." }],
     solution: {
       code: `function solve(nums) {
   let low = 0, mid = 0, high = nums.length - 1;
@@ -297,7 +297,7 @@ export const sortingQuestions = [
       "Lomuto partitioning degrades to O(n²) when all values are equal; use three-way partitioning for heavy duplicates.",
     ],
     followUps: ["Solve it with a heap and compare.", "How would you find the median of a stream?"],
-    visualize: [{ slug: "quick-sort", note: "One partition step is exactly what quickselect repeats, on one side only." }],
+    visualize: [{ slug: "quick-sort", input: "array", note: "One partition step is exactly what quickselect repeats, on one side only." }],
     solution: {
       code: `function solve(nums, k) {
   const a = nums.slice();
@@ -353,7 +353,7 @@ export const sortingQuestions = [
     complexity: { time: "O(n log n)", space: "O(n)" },
     pitfalls: ["Using < on ties counts equal pairs as inversions.", "The count can exceed 2³¹ for large n in languages with 32-bit ints."],
     followUps: ["Count reverse pairs where nums[i] > 2·nums[j].", "Solve it with a Fenwick tree."],
-    visualize: [{ slug: "merge-sort", note: "Watch each “take right” step: that is when inversions are counted." }],
+    visualize: [{ slug: "merge-sort", input: "array", note: "Watch each “take right” step: that is when inversions are counted." }],
     solution: {
       code: `function solve(nums) {
   const a = nums.slice(), tmp = new Array(a.length);
@@ -410,7 +410,7 @@ export const sortingQuestions = [
     complexity: { time: "O(n log n)", space: "O(n) for the output (O(log n) extra if sorting in place)" },
     pitfalls: ["Writing end = next.end instead of max(end, next.end) breaks nested intervals like [1,4],[2,3].", "Not copying intervals before mutating them."],
     followUps: ["Insert a new interval into a sorted list.", "Meeting Rooms II: how many rooms are needed?"],
-    visualize: [],
+    visualize: [{ slug: "merge-intervals", input: "intervals", note: "Watch the rows sort by start, then the dashed marker (the open block's end) sweep right as intervals merge." }],
     solution: {
       code: `function solve(intervals) {
   const sorted = intervals.map((x) => x.slice()).sort((a, b) => a[0] - b[0]);

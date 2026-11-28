@@ -115,8 +115,16 @@ A renderer is `({ frame: { state, step, index }, config, transitionMs }) => JSX`
 * **Graph** (`visualizations/graph/`): preset positions, otherwise a synchronous `d3-force` layout
   from a fixed start (D3 is used only for layout). Shows node status, tree edges, the edge being
   examined, queue and traversal order.
-* Not built yet (extension points): tree, table/matrix, call stack, heap, linked list, hash table,
-  trie, geometry, string matching.
+* **Tree** (`visualizations/tree/`): `state.tree` (BST, call tree; nodes may carry `tag` and `tone`) or
+  `state.heap` (an array drawn as a complete binary tree plus the array row). Nodes and edges are tweened
+  together by `hooks/use-tweened-positions.js`, so inserts, rotations of focus and deletions glide.
+* **Table** (`visualizations/table/`): DP grids with an active cell, the cells being read, and a traceback path.
+* **Board** (`visualizations/board/`): N-Queens board with attackers, placement and backtracking.
+* **Intervals** (`visualizations/intervals/`): one row per interval on a shared axis, plus a merged output row.
+* **Structure panels** (`visualizations/shared/panels.jsx`): stack, queue, deque, hash map, list and row panels
+  any renderer can show under its drawing via `state.panels`, highlighted with `focus.panel`. Builders live in
+  `algorithms/shared/panels.js`.
+* Not built yet (extension points): call stack as its own renderer, linked list, trie, geometry, string matching.
 
 ### Colour semantics (`app/globals.css`)
 

@@ -1,5 +1,9 @@
 import { ArrayRenderer } from "./array/array-renderer";
 import { GraphRenderer } from "./graph/graph-renderer";
+import { TreeRenderer } from "./tree/tree-renderer";
+import { TableRenderer } from "./table/table-renderer";
+import { BoardRenderer } from "./board/board-renderer";
+import { IntervalRenderer } from "./intervals/interval-renderer";
 import { StatePanelRenderer } from "./state-panel/state-panel-renderer";
 
 export { StatePanelRenderer };
@@ -16,6 +20,10 @@ export { StatePanelRenderer };
 export const RENDERERS = {
   array: ArrayRenderer,
   graph: GraphRenderer,
+  tree: TreeRenderer,
+  table: TableRenderer,
+  board: BoardRenderer,
+  intervals: IntervalRenderer,
   "state-panel": StatePanelRenderer,
 };
 

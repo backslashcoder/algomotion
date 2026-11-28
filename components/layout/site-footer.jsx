@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Logo } from "./logo";
 import { FeedbackButton } from "@/components/feedback/feedback-button";
-import { SITE } from "@/lib/constants";
-import { listAlgorithms } from "@/algorithms/registry";
+import { FOOTER_ALGORITHMS, SITE } from "@/lib/constants";
+import { getAlgorithm, listAlgorithms } from "@/algorithms/registry";
 
 export function SiteFooter() {
   return (
@@ -15,13 +15,20 @@ export function SiteFooter() {
         <nav aria-label="Algorithms">
           <h2 className="mb-3 text-sm font-semibold">Algorithms</h2>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            {listAlgorithms().map((a) => (
-              <li key={a.slug}>
-                <Link className="hover:text-foreground" href={`/algorithms/${a.slug}`}>
-                  {a.name}
-                </Link>
-              </li>
-            ))}
+            {FOOTER_ALGORITHMS.map((slug) => getAlgorithm(slug))
+              .filter(Boolean)
+              .map((a) => (
+                <li key={a.slug}>
+                  <Link className="hover:text-foreground" href={`/algorithms/${a.slug}`}>
+                    {a.name}
+                  </Link>
+                </li>
+              ))}
+            <li>
+              <Link className="font-medium text-foreground hover:underline" href="/algorithms">
+                All {listAlgorithms().length} algorithms →
+              </Link>
+            </li>
           </ul>
         </nav>
         <nav aria-label="Product">

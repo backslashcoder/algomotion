@@ -6,6 +6,7 @@ import { CheckCircle2, Circle, Eye, Search, SearchX, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { RevisitPanel } from "@/components/interview/revisit-panel";
 import { FilterGroup } from "@/components/algorithm-library/filter-group";
 import { QUESTION_DIFFICULTIES, QUESTION_KINDS, TOPICS } from "@/data/interview/meta";
 import { useProgressHydration } from "@/hooks/use-progress";
@@ -59,6 +60,7 @@ export function QuestionExplorer({ questions }) {
 
   return (
     <div className="space-y-6">
+      <RevisitPanel questions={questions} />
       <div className="rounded-xl border bg-surface p-4">
         <div className="mb-2 flex items-baseline justify-between text-sm">
           <span className="font-medium">Your progress</span>
@@ -155,7 +157,7 @@ export function QuestionExplorer({ questions }) {
       </div>
 
       {results.length > 0 ? (
-        <ul className="divide-y rounded-xl border bg-surface">
+        <ul className="divide-y rounded-xl border bg-surface" data-testid="question-list">
           {results.map((q) => {
             const isSolved = Boolean(solved[q.slug]);
             return (

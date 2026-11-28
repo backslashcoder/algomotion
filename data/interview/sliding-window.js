@@ -27,7 +27,7 @@ export const slidingWindowQuestions = [
     complexity: { time: "O(n)", space: "O(1)" },
     pitfalls: ["Integer division in languages that truncate: divide as a floating-point value.", "Initialising the maximum with 0 breaks all-negative arrays; start from the first window."],
     followUps: ["Return the start index of the best window.", "What if k is larger than the array?"],
-    visualize: [{ slug: "sliding-window-max-sum", note: "Watch the window sum update in O(1) per slide." }],
+    visualize: [{ slug: "sliding-window-max-sum", input: "array-k", note: "Watch the window sum update in O(1) per slide." }],
     solution: {
       code: `function solve(nums, k) {
   let sum = 0;
@@ -122,7 +122,7 @@ export const slidingWindowQuestions = [
     complexity: { time: "O(n)", space: "O(1)" },
     pitfalls: ["Initialising best with 0 makes all-negative arrays return 0 (wrong).", "Resetting cur to 0 instead of to nums[i]."],
     followUps: ["Return the subarray's indices.", "Maximum Product Subarray (track both min and max).", "Divide-and-conquer solution."],
-    visualize: [{ slug: "kadane", note: "Every step shows “extend or restart” and the best subarray so far." }],
+    visualize: [{ slug: "kadane", input: "array", note: "Every step shows “extend or restart” and the best subarray so far." }],
     solution: {
       code: `function solve(nums) {
   let cur = nums[0], best = nums[0];
@@ -169,7 +169,7 @@ export const slidingWindowQuestions = [
     complexity: { time: "O(n)", space: "O(1)" },
     pitfalls: ["With negative numbers the window technique is invalid; use prefix sums plus a deque or ordered structure.", "Using if instead of while for the shrink step."],
     followUps: ["Do an O(n log n) binary search on prefix sums.", "What if the array can contain negatives?"],
-    visualize: [{ slug: "min-size-subarray-sum", note: "Watch the window expand, record, then shrink." }],
+    visualize: [{ slug: "min-size-subarray-sum", input: "target-array", note: "Watch the window expand, record, then shrink." }],
     solution: {
       code: `function solve(target, nums) {
   let l = 0, sum = 0, best = Infinity;
@@ -372,7 +372,10 @@ export const slidingWindowQuestions = [
     complexity: { time: "O(n)", space: "O(k)" },
     pitfalls: ["Storing values instead of indices makes it impossible to expire old elements.", "Popping with < instead of ≤ is fine for correctness but keeps duplicates longer."],
     followUps: ["Sliding window minimum.", "Why can a heap solve it only in O(n log n)?"],
-    visualize: [{ slug: "sliding-window-max-sum", note: "The window mechanics; here the window summary is a deque instead of a sum." }],
+    visualize: [
+      { slug: "sliding-window-maximum", input: "array-k", note: "The monotonic deque in action: pops from the back, expiry from the front." },
+      { slug: "sliding-window-max-sum", note: "The same window mechanics with a running sum instead of a deque." },
+    ],
     solution: {
       code: `function solve(nums, k) {
   const out = [];
@@ -423,7 +426,7 @@ export const slidingWindowQuestions = [
     complexity: { time: "O(n)", space: "O(n)" },
     pitfalls: ["Forgetting the initial {0: 1} misses subarrays that start at index 0.", "Recording the current sum before querying counts the empty subarray when k = 0."],
     followUps: ["Count subarrays divisible by k.", "Longest subarray with sum k."],
-    visualize: [],
+    visualize: [{ slug: "subarray-sum-equals-k", input: "array-k", note: "Watch the prefix-sum map answer “how many earlier prefixes equal sum − k?” at every step." }],
     solution: {
       code: `function solve(nums, k) {
   const seen = new Map([[0, 1]]);      // prefix sum -> occurrences (empty prefix = 0)
@@ -472,7 +475,7 @@ export const slidingWindowQuestions = [
     complexity: { time: "O(n)", space: "O(1) extra (output not counted)" },
     pitfalls: ["Dividing the total product by nums[i] fails when the array contains zeros.", "Overflow with large values in fixed-width integer languages."],
     followUps: ["Do it with division when there are no zeros.", "Trapping Rain Water also uses prefix and suffix maxima."],
-    visualize: [],
+    visualize: [{ slug: "product-except-self", input: "array", note: "See the left-product pass, then the right-product pass multiplying into the same array." }],
     solution: {
       code: `function solve(nums) {
   const n = nums.length, out = new Array(n).fill(1);

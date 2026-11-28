@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QuestionExplorer } from "@/components/interview/question-explorer";
 import { HintReveal } from "@/components/interview/hint-reveal";
 import { CodeBlock } from "@/components/interview/code-block";
 import { SolvedToggle } from "@/components/interview/solved-toggle";
+import { ReviewButtons } from "@/components/interview/review-buttons";
+import { RevisitPanel } from "@/components/interview/revisit-panel";
 import { QUESTIONS, toListEntry } from "@/data/interview";
 import { useProgressStore } from "@/stores/progress-store";
 
@@ -21,7 +23,7 @@ const count = (predicate) => entries.filter(predicate).length;
 
 beforeEach(() => {
   localStorage.clear();
-  useProgressStore.setState({ solved: {} });
+  useProgressStore.setState({ solved: {}, reviews: {} });
 });
 
 describe("QuestionExplorer", () => {
@@ -29,8 +31,9 @@ describe("QuestionExplorer", () => {
     render(<QuestionExplorer questions={entries} />);
     expect(screen.getByTestId("question-count")).toHaveTextContent("50 of 50");
     expect(screen.getByRole("progressbar", { name: "Questions solved" })).toHaveAttribute("aria-valuenow", "0");
-    expect(screen.getAllByRole("link")).toHaveLength(50);
-    const links = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
+    const list = within(screen.getByTestId("question-list"));
+    expect(list.getAllByRole("link")).toHaveLength(50);
+    const links = list.getAllByRole("link").map((a) => a.getAttribute("href"));
     expect(new Set(links).size).toBe(50);
     expect(links).toContain("/interview/two-sum-hash-map");
   });
@@ -54,7 +57,8 @@ describe("QuestionExplorer", () => {
     await user.click(screen.getByRole("button", { name: "Clear filters" }));
     await user.click(screen.getByRole("button", { name: /Has a visualization/ }));
     expect(screen.getByTestId("question-count")).toHaveTextContent(`${count((q) => q.hasVisualizer)} of 50`);
-    expect(screen.queryByRole("link", { name: /Merge Intervals/ })).toBeNull(); // no visualizer yet
+    expect(screen.getByRole("link", { name: /Merge Intervals/ })).toBeInTheDocument(); // every question now has one
+    expect(count((q) => q.hasVisualizer)).toBe(50);
   });
 
   it("searches titles, patterns and topics, and shows an empty state", async () => {
@@ -144,5 +148,66 @@ describe("SolvedToggle", () => {
       render(<SolvedToggle slug="sort-colors" />);
     });
     expect(await screen.findByRole("button", { name: "Solved" })).toBeInTheDocument();
+  });
+});
+
+describe("spaced repetition UI", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+
+  it("marking solved schedules a review that appears as not due yet", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <SolvedToggle slug="sort-colors" />
+        <ReviewButtons slug="sort-colors" />
+      </>,
+    );
+    expect(screen.queryByTestId("review-box")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /mark as solved/i }));
+    expect(screen.getByTestId("review-box")).toHaveTextContent(/next review in 1 day/i);
+    expect(useProgressStore.getState().reviews["sort-colors"].stage).toBe(0);
+  });
+
+  it("a due question can be marked remembered (moves up the ladder) or forgotten (resets)", async () => {
+    const user = userEvent.setup();
+    useProgressStore.setState({
+      solved: { "sort-colors": true },
+      reviews: { "sort-colors": { stage: 2, due: Date.now() - DAY, last: Date.now() - 8 * DAY } },
+    });
+    render(<ReviewButtons slug="sort-colors" />);
+    await user.click(screen.getByRole("button", { name: /remembered/i }));
+    expect(useProgressStore.getState().reviews["sort-colors"].stage).toBe(3);
+    expect(screen.getByTestId("review-box")).toHaveTextContent(/next review in 14 days/i);
+
+    useProgressStore.setState({
+      reviews: { "sort-colors": { stage: 3, due: Date.now() - DAY, last: Date.now() - 15 * DAY } },
+    });
+    await user.click(await screen.findByRole("button", { name: /forgot/i }));
+    expect(useProgressStore.getState().reviews["sort-colors"].stage).toBe(0);
+  });
+
+  it("the revisit panel lists due questions first, then unsolved ones, at most 5", () => {
+    useProgressStore.setState({
+      solved: { "merge-sort": true, "sort-colors": true },
+      reviews: { "sort-colors": { stage: 1, due: Date.now() - DAY, last: Date.now() - 4 * DAY } },
+    });
+    render(<RevisitPanel questions={entries} />);
+    const links = within(screen.getByTestId("revisit-panel")).getAllByRole("link");
+    expect(links).toHaveLength(5);
+    expect(links[0]).toHaveAttribute("href", "/interview/sort-colors");
+    expect(links[0]).toHaveTextContent(/due for review/i);
+    expect(links[1]).toHaveTextContent(/not solved yet/i);
+  });
+
+  it("migrates version-1 saved progress (no reviews) without losing solved marks", async () => {
+    localStorage.setItem(
+      "algomotion:progress",
+      JSON.stringify({ state: { solved: { "sort-colors": true } }, version: 1 }),
+    );
+    await act(async () => {
+      await useProgressStore.persist.rehydrate();
+    });
+    expect(useProgressStore.getState().solved).toEqual({ "sort-colors": true });
+    expect(useProgressStore.getState().reviews).toEqual({});
   });
 });

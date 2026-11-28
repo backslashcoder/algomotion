@@ -3,6 +3,7 @@ import { getAlgorithm } from "@/algorithms/registry";
 import { tryGenerateTrace } from "@/engine/trace-generator";
 import { getFrame } from "@/engine/state-reconstruction";
 import { usePlaybackStore } from "./playback-store";
+import { decodeInput } from "@/lib/visualizer-input";
 
 /**
  * Which algorithm is open, its last valid input and the trace generated from it.
@@ -14,11 +15,13 @@ export const useWorkspaceStore = create((set, get) => ({
   input: null,
   trace: null,
   error: null, // { kind, messages } for the most recent failed generation
+  notice: null, // { kind: "info" | "error", message } shown above the workspace (e.g. link input)
 
   /** Open an algorithm with its default example. Cancels any running playback. */
   openAlgorithm(slug) {
     const playback = usePlaybackStore.getState();
     playback.unload(); // stops the timer before anything else changes
+    set({ notice: null });
     const definition = getAlgorithm(slug);
     if (!definition) {
       set({ slug: null, input: null, trace: null, error: { kind: "not-found", messages: [`There is no algorithm called "${slug}".`] } });
@@ -58,6 +61,27 @@ export const useWorkspaceStore = create((set, get) => ({
     return definition
       ? get().applyInput(definition.input.defaultValue)
       : { ok: false };
+  },
+
+  /** Apply an input carried in the page URL (?input=…), reporting problems through `notice`. */
+  loadSharedInput(token) {
+    const decoded = decodeInput(token);
+    if (!decoded) {
+      set({ notice: { kind: "error", message: "The input in this link couldn't be read, so the default example is shown." } });
+      return { ok: false };
+    }
+    const result = get().applyInput(decoded);
+    set({
+      error: null,
+      notice: result.ok
+        ? { kind: "info", message: "Loaded the input from the link." }
+        : { kind: "error", message: `The input in this link isn't valid here (${result.error.messages.join(" ")}), so the default example is shown.` },
+    });
+    return result;
+  },
+
+  dismissNotice() {
+    set({ notice: null });
   },
 
   clearError() {

@@ -33,6 +33,8 @@ export function Workspace({ slug }) {
     let cancelled = false;
     const workspace = useWorkspaceStore.getState();
     workspace.openAlgorithm(slug);
+    const shared = new URLSearchParams(window.location.search).get("input");
+    if (shared) workspace.loadSharedInput(shared);
     // restore small saved preferences (speed / loop) after hydration
     Promise.resolve(usePreferencesStore.persist.rehydrate()).then(() => {
       if (cancelled) return;
@@ -59,6 +61,7 @@ function WorkspaceBody({ definition }) {
   const totalSteps = useWorkspaceStore((s) => s.trace.steps.length);
   const input = useWorkspaceStore((s) => s.input);
   const version = useWorkspaceStore((s) => s.version);
+  const notice = useWorkspaceStore((s) => s.notice);
   const speed = usePlaybackStore((s) => s.speed);
   const reducedMotion = useReducedMotion();
 
@@ -71,6 +74,26 @@ function WorkspaceBody({ definition }) {
 
   return (
     <div className="viz-fade-up space-y-6">
+      {notice && (
+        <div
+          role={notice.kind === "error" ? "alert" : "status"}
+          data-testid="workspace-notice"
+          className={`flex items-start justify-between gap-3 rounded-lg border px-4 py-2.5 text-sm ${
+            notice.kind === "error"
+              ? "border-destructive/40 bg-destructive/10 text-destructive"
+              : "border-viz-done/40 bg-viz-done/10"
+          }`}
+        >
+          <span>{notice.message}</span>
+          <button
+            type="button"
+            onClick={() => useWorkspaceStore.getState().dismissNotice()}
+            className="shrink-0 underline-offset-2 hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-8">
           <section

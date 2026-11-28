@@ -11,24 +11,27 @@ import {
   parseNodeList,
 } from "@/algorithms/graphs/bfs";
 
-const edgesToText = (edges) => edges.map(([a, b]) => `${a}-${b}`).join(", ");
+const edgesToText = (edges) =>
+  edges.map(([a, b, w]) => (w === undefined ? `${a}-${b}` : `${a}-${b}:${w}`)).join(", ");
 
 /** Editor for `{ nodes, edges, directed, start }` graph inputs. */
 export function GraphInput({ definition, input, onApply, onReset }) {
   const id = useId();
   const [nodesText, setNodesText] = useState(input.nodes.join(", "));
   const [edgesText, setEdgesText] = useState(edgesToText(input.edges));
-  const [start, setStart] = useState(input.start);
+  const [start, setStart] = useState(input.start ?? input.nodes[0]);
   const [directed, setDirected] = useState(input.directed);
   const [errors, setErrors] = useState([]);
   const { maxNodes, maxEdges } = definition.input.limits;
+  const { weighted = false, forceDirected = false, noStart = false } = definition.input;
+  const presets = definition.input.presets ?? GRAPH_PRESETS;
 
   const [syncedInput, setSyncedInput] = useState(input);
   if (syncedInput !== input) {
     setSyncedInput(input);
     setNodesText(input.nodes.join(", "));
     setEdgesText(edgesToText(input.edges));
-    setStart(input.start);
+    setStart(input.start ?? input.nodes[0]);
     setDirected(input.directed);
     setErrors([]);
   }
@@ -39,7 +42,12 @@ export function GraphInput({ definition, input, onApply, onReset }) {
     if (!nodes.ok) return setErrors(nodes.errors);
     const edges = parseEdgeList(edgesText);
     if (!edges.ok) return setErrors(edges.errors);
-    const res = onApply({ nodes: nodes.nodes, edges: edges.edges, directed, start });
+    const res = onApply({
+      nodes: nodes.nodes,
+      edges: edges.edges,
+      directed: forceDirected ? true : directed,
+      ...(noStart ? {} : { start }),
+    });
     setErrors(res.ok ? [] : res.error.messages);
   }
 
@@ -55,7 +63,7 @@ export function GraphInput({ definition, input, onApply, onReset }) {
       <fieldset className="space-y-1.5">
         <legend className="text-sm font-medium">Example graphs</legend>
         <div className="flex flex-wrap gap-2">
-          {GRAPH_PRESETS.map((p) => (
+          {presets.map((p) => (
             <Button key={p.id} type="button" variant="outline" size="lg" onClick={() => loadPreset(p)}>
               {p.label}
             </Button>
@@ -99,37 +107,43 @@ export function GraphInput({ definition, input, onApply, onReset }) {
           aria-describedby={`${id}-error`}
         />
         <p className="text-xs text-muted-foreground">
-          Pairs like A-B, B-C (up to {maxEdges}). Isolated nodes need no edges.
+          {weighted
+            ? `Weighted edges like A-B:4, B-C:2 (up to ${maxEdges}). The number after the colon is the weight.`
+            : `Pairs like A-B, B-C (up to ${maxEdges}). Isolated nodes need no edges.`}
         </p>
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-1.5">
-          <label htmlFor={`${id}-start`} className="block text-sm font-medium">
-            Start node
+        {!noStart && (
+          <div className="space-y-1.5">
+            <label htmlFor={`${id}-start`} className="block text-sm font-medium">
+              Start node
+            </label>
+            <select
+              id={`${id}-start`}
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+              className="h-9 rounded-lg border border-input bg-background px-2.5 font-mono text-sm"
+            >
+              {startOptions.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+        {!forceDirected && (
+          <label className="flex h-9 cursor-pointer items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={directed}
+              onChange={(e) => setDirected(e.target.checked)}
+              className="size-4 accent-[var(--primary)]"
+            />
+            Directed edges
           </label>
-          <select
-            id={`${id}-start`}
-            value={start}
-            onChange={(e) => setStart(e.target.value)}
-            className="h-9 rounded-lg border border-input bg-background px-2.5 font-mono text-sm"
-          >
-            {startOptions.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </div>
-        <label className="flex h-9 cursor-pointer items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={directed}
-            onChange={(e) => setDirected(e.target.checked)}
-            className="size-4 accent-[var(--primary)]"
-          />
-          Directed edges
-        </label>
+        )}
         <Button type="submit" size="lg">
           <Check data-icon="inline-start" aria-hidden="true" />
           Apply

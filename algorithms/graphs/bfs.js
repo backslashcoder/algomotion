@@ -7,14 +7,15 @@ export function parseEdgeList(text) {
     .filter(Boolean);
   const edges = [];
   for (const token of tokens) {
-    const match = /^([A-Za-z0-9_]+)[-–>]+([A-Za-z0-9_]+)$/.exec(token);
+    // "A-B", "A>B" and, for weighted graphs, "A-B:4"
+    const match = /^([A-Za-z0-9_]+)[-–>]+([A-Za-z0-9_]+)(?::(-?\d+))?$/.exec(token);
     if (!match) {
       return {
         ok: false,
-        errors: [`"${token}" is not an edge. Write edges like A-B, B-C.`],
+        errors: [`"${token}" is not an edge. Write edges like A-B, B-C (or A-B:4 with a weight).`],
       };
     }
-    edges.push([match[1], match[2]]);
+    edges.push(match[3] === undefined ? [match[1], match[2]] : [match[1], match[2], Number(match[3])]);
   }
   return { ok: true, edges };
 }

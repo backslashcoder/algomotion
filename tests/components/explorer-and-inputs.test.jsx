@@ -7,6 +7,11 @@ import { SortedArrayTargetInput } from "@/components/inputs/sorted-array-target-
 import { GraphInput } from "@/components/inputs/graph-input";
 import { shouldIgnoreShortcut } from "@/hooks/use-playback-shortcuts";
 import { matchesQuery } from "@/lib/formatters";
+import { listAlgorithms } from "@/algorithms/registry";
+
+const ALL = listAlgorithms();
+const TOTAL = ALL.length;
+const countOf = (predicate) => ALL.filter(predicate).length;
 import { bubbleSort } from "@/algorithms/sorting/bubble-sort";
 import { binarySearch } from "@/algorithms/searching/binary-search";
 import { bfs } from "@/algorithms/graphs/bfs";
@@ -24,9 +29,9 @@ describe("AlgorithmExplorer", () => {
   it("lists every algorithm and filters by search text", async () => {
     const user = userEvent.setup();
     render(<AlgorithmExplorer />);
-    expect(screen.getByTestId("result-count")).toHaveTextContent("13 of 13");
+    expect(screen.getByTestId("result-count")).toHaveTextContent(`${TOTAL} of ${TOTAL}`);
     await user.type(screen.getByRole("searchbox", { name: /search algorithms/i }), "queue");
-    expect(screen.getByTestId("result-count")).toHaveTextContent("1 of 13");
+    expect(screen.getByTestId("result-count")).toHaveTextContent(`${countOf((a) => matchesQuery(a, "queue"))} of ${TOTAL}`);
     expect(screen.getByRole("link", { name: /breadth-first search/i })).toHaveAttribute(
       "href",
       "/algorithms/breadth-first-search",
@@ -37,9 +42,9 @@ describe("AlgorithmExplorer", () => {
     const user = userEvent.setup();
     render(<AlgorithmExplorer />);
     await user.click(screen.getByRole("button", { name: "Sorting" }));
-    expect(screen.getByTestId("result-count")).toHaveTextContent("4 of 13");
+    expect(screen.getByTestId("result-count")).toHaveTextContent(`${countOf((a) => a.category === "sorting")} of ${TOTAL}`);
     await user.click(screen.getByRole("button", { name: "Intermediate" }));
-    expect(screen.getByTestId("result-count")).toHaveTextContent("2 of 13");
+    expect(screen.getByTestId("result-count")).toHaveTextContent(`${countOf((a) => a.category === "sorting" && a.difficulty === "intermediate")} of ${TOTAL}`);
     expect(screen.getByRole("link", { name: /merge sort/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /quick sort/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sorting" })).toHaveAttribute("aria-pressed", "true");
@@ -51,7 +56,7 @@ describe("AlgorithmExplorer", () => {
     await user.type(screen.getByRole("searchbox"), "zzzzzz");
     expect(screen.getByRole("heading", { name: /no algorithms match/i })).toBeInTheDocument();
     await user.click(screen.getAllByRole("button", { name: /clear filters/i })[0]);
-    expect(screen.getByTestId("result-count")).toHaveTextContent("13 of 13");
+    expect(screen.getByTestId("result-count")).toHaveTextContent(`${TOTAL} of ${TOTAL}`);
   });
 
   it("matchesQuery needs every term to match", () => {

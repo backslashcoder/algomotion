@@ -13,7 +13,8 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `npm run build && npm run start -- -p ${PORT}`,
+    // `next build` occasionally stops once to print an upgrade notice; a single retry continues
+    command: `(npm run build || npm run build) && npm run start -- -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     // inlined at build time; the Web3Forms request itself is intercepted in the tests

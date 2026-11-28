@@ -11,6 +11,11 @@ import { twoSumSorted } from "@/algorithms/arrays/two-sum-sorted";
 import { dutchNationalFlag } from "@/algorithms/arrays/dutch-national-flag";
 import { lowerBound } from "@/algorithms/searching/lower-bound";
 import { listAlgorithms } from "@/algorithms/registry";
+import { matchesQuery } from "@/lib/formatters";
+
+const ALL = listAlgorithms();
+const TOTAL = ALL.length;
+const countOf = (predicate) => ALL.filter(predicate).length;
 import { generateTrace, tryGenerateTrace } from "@/engine/trace-generator";
 import { getFrame } from "@/engine/state-reconstruction";
 
@@ -118,11 +123,11 @@ describe("explorer technique filter", () => {
     const user = userEvent.setup();
     render(<AlgorithmExplorer />);
     await user.click(screen.getByRole("button", { name: "Sliding window" }));
-    expect(screen.getByTestId("result-count")).toHaveTextContent("2 of 13");
+    expect(screen.getByTestId("result-count")).toHaveTextContent(`${countOf((a) => a.technique === "sliding-window")} of ${TOTAL}`);
     await user.click(screen.getByRole("button", { name: "Two pointers" }));
-    expect(screen.getByTestId("result-count")).toHaveTextContent("3 of 13");
+    expect(screen.getByTestId("result-count")).toHaveTextContent(`${countOf((a) => a.technique === "two-pointers")} of ${TOTAL}`);
     await user.click(screen.getByRole("button", { name: "Sorting" }));
-    expect(screen.getByTestId("result-count")).toHaveTextContent("0 of 13");
+    expect(screen.getByTestId("result-count")).toHaveTextContent(`${countOf((a) => a.technique === "two-pointers" && a.category === "sorting")} of ${TOTAL}`);
     expect(screen.getByRole("heading", { name: /no algorithms match/i })).toBeInTheDocument();
   });
 
@@ -130,6 +135,6 @@ describe("explorer technique filter", () => {
     const user = userEvent.setup();
     render(<AlgorithmExplorer />);
     await user.type(screen.getByRole("searchbox"), "sliding window");
-    expect(screen.getByTestId("result-count")).toHaveTextContent("2 of 13");
+    expect(screen.getByTestId("result-count")).toHaveTextContent(`${countOf((a) => matchesQuery(a, "sliding window"))} of ${TOTAL}`);
   });
 });

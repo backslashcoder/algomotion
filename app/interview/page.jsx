@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { QuestionExplorer } from "@/components/interview/question-explorer";
 import { QUESTIONS, toListEntry } from "@/data/interview";
 
@@ -17,6 +18,11 @@ export default function InterviewPage() {
           A curated reading list of well-known interview problems on the topics AlgoMotion visualizes.
           Each one has progressive hints, an approach, a tested reference solution, common pitfalls and
           follow-ups, plus a link to the visualization that shows the core idea in motion.
+        </p>
+        <p className="text-sm">
+          <Link href="/interview/paths" className="font-medium text-primary hover:underline">
+            New here? Follow a study path (one-week plan or by topic) →
+          </Link>
         </p>
         <p className="text-xs text-muted-foreground">
           This is a hand-picked set of classics, not a ranking by any company’s question statistics.

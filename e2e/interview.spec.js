@@ -1,4 +1,7 @@
 import { test, expect } from "@playwright/test";
+import { QUESTIONS } from "../data/interview";
+
+const TOTAL = QUESTIONS.length;
 
 const count = (page) => page.getByTestId("question-count");
 
@@ -7,13 +10,13 @@ test.describe("interview prep", () => {
     await page.goto("/");
     await page.getByRole("link", { name: "Interview prep", exact: true }).first().click();
     await expect(page).toHaveURL(/\/interview$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("50 classic questions");
-    await expect(count(page)).toHaveText("50 of 50 questions");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(`${TOTAL} classic questions`);
+    await expect(count(page)).toHaveText(`${TOTAL} of ${TOTAL} questions`);
 
     await page.getByRole("button", { name: "Graphs & BFS" }).click();
-    await expect(count(page)).toHaveText("8 of 50 questions");
+    await expect(count(page)).toHaveText(`8 of ${TOTAL} questions`);
     await page.getByRole("button", { name: "Hard", exact: true }).click();
-    await expect(count(page)).toHaveText("1 of 50 questions");
+    await expect(count(page)).toHaveText(`1 of ${TOTAL} questions`);
     await page.getByRole("link", { name: /Word Ladder/ }).click();
     await expect(page).toHaveURL(/\/interview\/word-ladder$/);
     await expect(page.getByRole("heading", { level: 1, name: "Word Ladder" })).toBeVisible();
@@ -22,11 +25,11 @@ test.describe("interview prep", () => {
   test("search and empty state", async ({ page }) => {
     await page.goto("/interview");
     await page.getByRole("searchbox", { name: /search questions/i }).fill("rotated");
-    await expect(count(page)).toHaveText("2 of 50 questions");
+    await expect(count(page)).toHaveText(`2 of ${TOTAL} questions`);
     await page.getByRole("searchbox").fill("zzzzzz");
     await expect(page.getByRole("heading", { name: /no questions match/i })).toBeVisible();
     await page.getByRole("button", { name: /^clear filters$/i }).last().click();
-    await expect(count(page)).toHaveText("50 of 50 questions");
+    await expect(count(page)).toHaveText(`${TOTAL} of ${TOTAL} questions`);
   });
 
   test("a coding question: hints one at a time, approach, solution, copy", async ({ page, context }) => {
@@ -94,16 +97,16 @@ test.describe("interview prep", () => {
     await expect(page.getByRole("button", { name: "Solved" })).toHaveAttribute("aria-pressed", "true");
 
     await page.goto("/interview");
-    await expect(page.getByTestId("progress-label")).toHaveText("1 / 50 solved");
+    await expect(page.getByTestId("progress-label")).toHaveText(`1 / ${TOTAL} solved`);
     await expect(page.getByLabel("Solved", { exact: true })).toHaveCount(1);
 
     await page.reload();
-    await expect(page.getByTestId("progress-label")).toHaveText("1 / 50 solved");
+    await expect(page.getByTestId("progress-label")).toHaveText(`1 / ${TOTAL} solved`);
     await page.goto("/interview/sort-colors");
     await expect(page.getByRole("button", { name: "Solved" })).toBeVisible();
     await page.getByRole("button", { name: "Solved" }).click();
     await page.goto("/interview");
-    await expect(page.getByTestId("progress-label")).toHaveText("0 / 50 solved");
+    await expect(page.getByTestId("progress-label")).toHaveText(`0 / ${TOTAL} solved`);
   });
 
   test("previous / next navigation and 404", async ({ page }) => {

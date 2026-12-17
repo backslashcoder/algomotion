@@ -3,6 +3,10 @@ import { searchingQuestions } from "./searching";
 import { twoPointerQuestions } from "./two-pointers";
 import { slidingWindowQuestions } from "./sliding-window";
 import { graphQuestions } from "./graphs";
+import { treeHeapQuestions } from "./trees-heaps";
+import { dpQuestions } from "./dp";
+import { stackHashQuestions } from "./stacks-hashing";
+import { graphAlgorithmQuestions } from "./graph-algorithms";
 
 /**
  * Interview question bank
@@ -28,6 +32,10 @@ export const QUESTIONS = Object.freeze([
   ...twoPointerQuestions,
   ...slidingWindowQuestions,
   ...graphQuestions,
+  ...treeHeapQuestions,
+  ...dpQuestions,
+  ...stackHashQuestions,
+  ...graphAlgorithmQuestions,
 ]);
 
 const bySlug = new Map();

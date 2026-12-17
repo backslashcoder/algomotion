@@ -19,6 +19,7 @@ vi.mock("next/link", () => ({
 }));
 
 const entries = QUESTIONS.map(toListEntry);
+const TOTAL = entries.length;
 const count = (predicate) => entries.filter(predicate).length;
 
 beforeEach(() => {
@@ -27,14 +28,14 @@ beforeEach(() => {
 });
 
 describe("QuestionExplorer", () => {
-  it("lists all 50 questions with a progress bar", () => {
+  it("lists every question with a progress bar", () => {
     render(<QuestionExplorer questions={entries} />);
-    expect(screen.getByTestId("question-count")).toHaveTextContent("50 of 50");
+    expect(screen.getByTestId("question-count")).toHaveTextContent(`${TOTAL} of ${TOTAL}`);
     expect(screen.getByRole("progressbar", { name: "Questions solved" })).toHaveAttribute("aria-valuenow", "0");
     const list = within(screen.getByTestId("question-list"));
-    expect(list.getAllByRole("link")).toHaveLength(50);
+    expect(list.getAllByRole("link")).toHaveLength(TOTAL);
     const links = list.getAllByRole("link").map((a) => a.getAttribute("href"));
-    expect(new Set(links).size).toBe(50);
+    expect(new Set(links).size).toBe(TOTAL);
     expect(links).toContain("/interview/two-sum-hash-map");
   });
 
@@ -43,41 +44,41 @@ describe("QuestionExplorer", () => {
     render(<QuestionExplorer questions={entries} />);
 
     await user.click(screen.getByRole("button", { name: "Sorting" }));
-    expect(screen.getByTestId("question-count")).toHaveTextContent(`${count((q) => q.topic === "sorting")} of 50`);
+    expect(screen.getByTestId("question-count")).toHaveTextContent(`${count((q) => q.topic === "sorting")} of ${TOTAL}`);
 
     await user.click(screen.getByRole("button", { name: "Hard" }));
     const hardSorting = count((q) => q.topic === "sorting" && q.difficulty === "hard");
-    expect(screen.getByTestId("question-count")).toHaveTextContent(`${hardSorting} of 50`);
+    expect(screen.getByTestId("question-count")).toHaveTextContent(`${hardSorting} of ${TOTAL}`);
     expect(screen.getByRole("link", { name: /Count Inversions/ })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Clear filters" }));
     await user.click(screen.getByRole("button", { name: "Concept" }));
-    expect(screen.getByTestId("question-count")).toHaveTextContent(`${count((q) => q.kind === "concept")} of 50`);
+    expect(screen.getByTestId("question-count")).toHaveTextContent(`${count((q) => q.kind === "concept")} of ${TOTAL}`);
 
     await user.click(screen.getByRole("button", { name: "Clear filters" }));
     await user.click(screen.getByRole("button", { name: /Has a visualization/ }));
-    expect(screen.getByTestId("question-count")).toHaveTextContent(`${count((q) => q.hasVisualizer)} of 50`);
+    expect(screen.getByTestId("question-count")).toHaveTextContent(`${count((q) => q.hasVisualizer)} of ${TOTAL}`);
     expect(screen.getByRole("link", { name: /Merge Intervals/ })).toBeInTheDocument(); // every question now has one
-    expect(count((q) => q.hasVisualizer)).toBe(50);
+    expect(count((q) => q.hasVisualizer)).toBe(TOTAL);
   });
 
   it("searches titles, patterns and topics, and shows an empty state", async () => {
     const user = userEvent.setup();
     render(<QuestionExplorer questions={entries} />);
-    await user.type(screen.getByRole("searchbox", { name: /search questions/i }), "monotonic deque");
-    expect(screen.getByTestId("question-count")).toHaveTextContent("1 of 50");
+    await user.type(screen.getByRole("searchbox", { name: /search questions/i }), "monotonic deque window");
+    expect(screen.getByTestId("question-count")).toHaveTextContent(`1 of ${TOTAL}`);
     expect(screen.getByRole("link", { name: /Sliding Window Maximum/ })).toBeInTheDocument();
     await user.clear(screen.getByRole("searchbox"));
     await user.type(screen.getByRole("searchbox"), "qwertyuiop");
     expect(screen.getByRole("heading", { name: /no questions match/i })).toBeInTheDocument();
     await user.click(screen.getAllByRole("button", { name: /clear filters/i })[0]);
-    expect(screen.getByTestId("question-count")).toHaveTextContent("50 of 50");
+    expect(screen.getByTestId("question-count")).toHaveTextContent(`${TOTAL} of ${TOTAL}`);
   });
 
   it("reflects saved progress", () => {
     useProgressStore.setState({ solved: { "two-sum-hash-map": true, "sort-colors": true } });
     render(<QuestionExplorer questions={entries} />);
-    expect(screen.getByTestId("progress-label")).toHaveTextContent("2 / 50 solved");
+    expect(screen.getByTestId("progress-label")).toHaveTextContent(`2 / ${TOTAL} solved`);
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "2");
     expect(screen.getAllByLabelText("Solved")).toHaveLength(2);
   });

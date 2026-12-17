@@ -98,4 +98,13 @@ test.describe("interview upgrades", () => {
     await page.goBack();
     await expect(page.getByTestId("path-count")).toContainText(/^1 \/ \d+ solved$/);
   });
+
+  for (const slug of ["running-median", "validate-binary-search-tree", "edit-distance", "largest-rectangle-histogram", "network-delay-time", "redundant-connection"]) {
+    test(`new question ${slug}: the reference solution passes every test inside the Worker`, async ({ page }) => {
+      await openEditor(page, slug);
+      await page.getByRole("button", { name: /insert reference solution/i }).click();
+      await page.getByRole("button", { name: /^run \d+ tests$/i }).click();
+      await expect(page.getByTestId("try-it-results")).toContainText(/(\d+) \/  tests passed/);
+    });
+  }
 });

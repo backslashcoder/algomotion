@@ -305,3 +305,164 @@ describe("brute-force agreement", () => {
     }
   });
 });
+
+// ---- brute-force cross-checks for the second batch of questions ----
+describe("brute-force agreement (trees, DP, stacks, graphs)", () => {
+  it("longest increasing subsequence matches the O(n²) DP", () => {
+    const solve = solver("longest-increasing-subsequence");
+    for (let t = 0; t < 300; t += 1) {
+      const nums = randArray(randLen(14), -4, 8);
+      const dp = nums.map(() => 1);
+      nums.forEach((x, i) => {
+        for (let j = 0; j < i; j += 1) if (nums[j] < x) dp[i] = Math.max(dp[i], dp[j] + 1);
+      });
+      expect(solve(nums)).toBe(Math.max(0, ...dp));
+    }
+  });
+
+  it("running median matches sorting after every insert", () => {
+    const solve = solver("running-median");
+    for (let t = 0; t < 200; t += 1) {
+      const nums = randArray(randLen(14), -6, 9);
+      const expected = nums.map((_, i) => {
+        const sorted = nums.slice(0, i + 1).sort((a, b) => a - b);
+        const mid = sorted.length >> 1;
+        return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+      });
+      expect(solve(nums)).toEqual(expected);
+    }
+  });
+
+  it("merge k sorted lists matches concat + sort", () => {
+    const solve = solver("merge-k-sorted-lists");
+    for (let t = 0; t < 200; t += 1) {
+      const lists = Array.from({ length: randLen(5) }, () => randArray(randLen(6), -5, 9).sort((a, b) => a - b));
+      expect(solve(lists)).toEqual(lists.flat().sort((a, b) => a - b));
+    }
+  });
+
+  it("largest rectangle matches the O(n²) scan", () => {
+    const solve = solver("largest-rectangle-histogram");
+    for (let t = 0; t < 300; t += 1) {
+      const heights = randArray(randLen(10), 0, 7);
+      let best = 0;
+      for (let i = 0; i < heights.length; i += 1) {
+        let min = Infinity;
+        for (let j = i; j < heights.length; j += 1) {
+          min = Math.min(min, heights[j]);
+          best = Math.max(best, min * (j - i + 1));
+        }
+      }
+      expect(solve(heights)).toBe(best);
+    }
+  });
+
+  it("daily temperatures matches the O(n²) scan", () => {
+    const solve = solver("daily-temperatures");
+    for (let t = 0; t < 300; t += 1) {
+      const temps = randArray(randLen(12), 0, 6);
+      const expected = temps.map((x, i) => {
+        const j = temps.findIndex((y, k) => k > i && y > x);
+        return j === -1 ? 0 : j - i;
+      });
+      expect(solve(temps)).toEqual(expected);
+    }
+  });
+
+  it("longest consecutive sequence matches sort-and-scan", () => {
+    const solve = solver("longest-consecutive-sequence");
+    for (let t = 0; t < 300; t += 1) {
+      const nums = randArray(randLen(12), -4, 8);
+      const sorted = [...new Set(nums)].sort((a, b) => a - b);
+      let best = 0, run = 0;
+      sorted.forEach((x, i) => {
+        run = i > 0 && x === sorted[i - 1] + 1 ? run + 1 : 1;
+        best = Math.max(best, run);
+      });
+      expect(solve(nums)).toBe(best);
+    }
+  });
+
+  it("top k frequent respects frequency then value order", () => {
+    const solve = solver("top-k-frequent-elements");
+    for (let t = 0; t < 200; t += 1) {
+      const nums = randArray(1 + randLen(12), 0, 5);
+      const counts = new Map();
+      nums.forEach((x) => counts.set(x, (counts.get(x) || 0) + 1));
+      const ranked = [...counts].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([x]) => x);
+      const k = 1 + Math.floor(rnd() * ranked.length);
+      expect(solve(nums, k)).toEqual(ranked.slice(0, k));
+    }
+  });
+
+  it("edit distance matches the memoized recursion", () => {
+    const solve = solver("edit-distance");
+    const word = () => Array.from({ length: randLen(6) }, () => "abc"[Math.floor(rnd() * 3)]).join("");
+    for (let t = 0; t < 200; t += 1) {
+      const a = word(), b = word();
+      const memo = new Map();
+      const go = (i, j) => {
+        if (i === a.length) return b.length - j;
+        if (j === b.length) return a.length - i;
+        const key = `${i},${j}`;
+        if (!memo.has(key)) {
+          memo.set(key, a[i] === b[j] ? go(i + 1, j + 1) : 1 + Math.min(go(i + 1, j), go(i, j + 1), go(i + 1, j + 1)));
+        }
+        return memo.get(key);
+      };
+      expect(solve(a, b)).toBe(go(0, 0));
+    }
+  });
+
+  it("coin change matches brute-force enumeration", () => {
+    const solve = solver("coin-change");
+    for (let t = 0; t < 200; t += 1) {
+      const coins = [...new Set(randArray(1 + randLen(3), 1, 6))];
+      const amount = randLen(14);
+      const best = (rest) => {
+        if (rest === 0) return 0;
+        let m = Infinity;
+        for (const c of coins) if (c <= rest) m = Math.min(m, 1 + best(rest - c));
+        return m;
+      };
+      const expected = best(amount);
+      expect(solve(coins, amount)).toBe(expected === Infinity ? -1 : expected);
+    }
+  });
+
+  it("network delay time matches Bellman-Ford", () => {
+    const solve = solver("network-delay-time");
+    for (let t = 0; t < 200; t += 1) {
+      const n = 1 + randLen(5);
+      const times = Array.from({ length: randLen(8) }, () => [1 + Math.floor(rnd() * n), 1 + Math.floor(rnd() * n), 1 + Math.floor(rnd() * 5)]);
+      const k = 1 + Math.floor(rnd() * n);
+      const dist = new Array(n + 1).fill(Infinity);
+      dist[k] = 0;
+      for (let round = 0; round < n; round += 1) {
+        for (const [u, v, w] of times) if (dist[u] + w < dist[v]) dist[v] = dist[u] + w;
+      }
+      const worst = Math.max(...dist.slice(1));
+      expect(solve(times, n, k)).toBe(worst === Infinity ? -1 : worst);
+    }
+  });
+
+  it("number of connected components matches DFS", () => {
+    const solve = solver("number-of-connected-components");
+    for (let t = 0; t < 200; t += 1) {
+      const n = 1 + randLen(7);
+      const edges = Array.from({ length: randLen(8) }, () => [Math.floor(rnd() * n), Math.floor(rnd() * n)]);
+      const adj = Array.from({ length: n }, () => []);
+      edges.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); });
+      const seen = new Set();
+      let count = 0;
+      for (let s = 0; s < n; s += 1) {
+        if (seen.has(s)) continue;
+        count += 1;
+        const stack = [s];
+        seen.add(s);
+        while (stack.length) for (const next of adj[stack.pop()]) if (!seen.has(next)) { seen.add(next); stack.push(next); }
+      }
+      expect(solve(n, edges)).toBe(count);
+    }
+  });
+});

@@ -12,22 +12,34 @@ import {
 import { getAlgorithm } from "@/algorithms/registry";
 
 describe("interview question bank", () => {
-  it("contains exactly 50 questions with unique slugs and titles", () => {
-    expect(QUESTIONS).toHaveLength(50);
-    expect(new Set(listQuestionSlugs()).size).toBe(50);
-    expect(new Set(QUESTIONS.map((q) => q.title)).size).toBe(50);
+  it("contains unique slugs and titles", () => {
+    expect(QUESTIONS.length).toBeGreaterThanOrEqual(87);
+    expect(new Set(listQuestionSlugs()).size).toBe(QUESTIONS.length);
+    expect(new Set(QUESTIONS.map((q) => q.title)).size).toBe(QUESTIONS.length);
   });
 
   it("covers every topic with the planned distribution", () => {
     const counts = {};
     for (const q of QUESTIONS) counts[q.topic] = (counts[q.topic] ?? 0) + 1;
-    expect(counts).toEqual({ sorting: 12, searching: 10, "two-pointers": 10, "sliding-window": 10, graphs: 8 });
+    expect(counts).toEqual({
+      sorting: 12,
+      searching: 10,
+      "two-pointers": 10,
+      "sliding-window": 10,
+      graphs: 8,
+      "trees-heaps": 10,
+      "dynamic-programming": 10,
+      "stacks-hashing": 8,
+      "graph-algorithms": 9,
+    });
     Object.keys(counts).forEach((topic) => expect(TOPICS[topic]).toBeDefined());
+    expect(Object.keys(TOPICS).sort()).toEqual(Object.keys(counts).sort());
   });
 
   it("mixes concept and coding questions across all difficulties", () => {
-    expect(QUESTIONS.filter((q) => q.kind === "concept")).toHaveLength(6);
-    expect(QUESTIONS.filter((q) => q.kind === "coding")).toHaveLength(44);
+    const concepts = QUESTIONS.filter((q) => q.kind === "concept").length;
+    expect(concepts).toBe(12);
+    expect(QUESTIONS.filter((q) => q.kind === "coding")).toHaveLength(QUESTIONS.length - concepts);
     for (const level of ["easy", "medium", "hard"]) {
       expect(QUESTIONS.some((q) => q.difficulty === level)).toBe(true);
     }

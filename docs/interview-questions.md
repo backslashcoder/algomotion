@@ -1,7 +1,8 @@
 # Interview question bank
 
-`/interview` lists 50 classic interview questions for the topics AlgoMotion visualizes (sorting,
-binary search, two pointers, sliding window / prefix sums, graphs & BFS). It is a hand-picked reading
+`/interview` lists 87 classic interview questions for the topics AlgoMotion visualizes (sorting,
+binary search, two pointers, sliding window / prefix sums, graphs & BFS, trees & heaps, recursion & DP,
+stacks & hashing, and graph algorithms such as DFS, Dijkstra and Union-Find). It is a hand-picked reading
 list, not a ranking by any company's statistics.
 
 Each question has a page at `/interview/[slug]` with the statement and examples, progressive hints,

@@ -68,6 +68,46 @@ export const STUDY_PATHS = Object.freeze([
       { title: "Structure checks", focus: "Dependencies, cycles and two-colouring.", questions: ["course-schedule", "is-graph-bipartite"] },
     ],
   },
+  {
+    id: "trees-heaps",
+    title: "Trees and heaps",
+    blurb: "Traversals, BST properties and the heap patterns behind top-k and streaming problems.",
+    days: [
+      { title: "Tree basics", focus: "Traversals and recursion on subtrees.", questions: ["binary-tree-inorder", "maximum-depth-binary-tree", "unbalanced-bst"] },
+      { title: "Binary search trees", focus: "Use the ordering invariant to prune work.", questions: ["validate-binary-search-tree", "lowest-common-ancestor-bst", "kth-smallest-in-bst"] },
+      { title: "Heaps and priority queues", focus: "Top-k, merging and the two-heap trick.", questions: ["heap-basics", "top-k-frequent-elements", "merge-k-sorted-lists", "running-median"] },
+    ],
+  },
+  {
+    id: "dynamic-programming",
+    title: "Recursion and dynamic programming",
+    blurb: "From Fibonacci to knapsack, string DP and backtracking.",
+    days: [
+      { title: "Thinking in states", focus: "Overlapping subproblems and the take-or-skip choice.", questions: ["memoization-vs-tabulation", "climbing-stairs", "house-robber", "unique-paths"] },
+      { title: "Knapsack family", focus: "Coin-style and subset-style tables.", questions: ["coin-change", "partition-equal-subset-sum", "longest-increasing-subsequence"] },
+      { title: "Strings and backtracking", focus: "Two-string tables and constrained search.", questions: ["longest-common-subsequence", "edit-distance", "n-queens-count"] },
+    ],
+  },
+  {
+    id: "stacks-hashing",
+    title: "Stacks and hashing",
+    blurb: "Bracket matching, monotonic stacks and hash-based lookups.",
+    days: [
+      { title: "Stacks", focus: "Last in, first out in expressions and nesting.", questions: ["valid-parentheses", "evaluate-reverse-polish-notation"] },
+      { title: "Monotonic stacks", focus: "Nearest greater or smaller element in one pass.", questions: ["monotonic-stack-when", "daily-temperatures", "largest-rectangle-histogram"] },
+      { title: "Hash sets and maps", focus: "Constant-time membership and counting.", questions: ["contains-duplicate", "valid-anagram", "longest-consecutive-sequence"] },
+    ],
+  },
+  {
+    id: "graph-algorithms",
+    title: "Graph algorithms",
+    blurb: "DFS, Union-Find, shortest paths and dependency ordering.",
+    days: [
+      { title: "DFS and reachability", focus: "Dive, mark visited, backtrack.", questions: ["dfs-or-bfs", "find-if-path-exists", "max-area-of-island"] },
+      { title: "Union-Find", focus: "Merge sets and detect cycles.", questions: ["number-of-provinces", "number-of-connected-components", "redundant-connection"] },
+      { title: "Weighted graphs and ordering", focus: "Dijkstra and topological levels.", questions: ["dijkstra-negative-edges", "network-delay-time", "parallel-courses"] },
+    ],
+  },
 ]);
 
 export const getStudyPath = (id) => STUDY_PATHS.find((p) => p.id === id);
